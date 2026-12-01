@@ -367,10 +367,24 @@ final class Token implements Stringable
      * Map raw bytes onto an arbitrary alphabet, one symbol per input byte via an
      * unbiased modulo: each byte is folded into the alphabet using {@see random_int()}
      * to redraw the (rare) high bytes that would skew the distribution.
+     *
+     * @throws InvalidArgumentException when `$alphabet` is outside 1..256 symbols
      */
     private function alphabetEncode(string $bytes, string $alphabet): string
     {
         $size = strlen($alphabet);
+
+        // One symbol per input byte is only definable for 1..256 symbols. Above
+        // 256, intdiv(256, $size) is 0, so $limit is 0, every byte takes the
+        // redraw branch below, and random_int(0, -1) throws a ValueError. Both
+        // callers pass a short fixed alphabet, so this states the invariant the
+        // arithmetic already depends on rather than guarding a reachable state.
+        if ($size < 1 || $size > 256) {
+            throw new InvalidArgumentException(
+                "An encoding alphabet must hold 1..256 symbols, got [{$size}].",
+            );
+        }
+
         $out = '';
         $limit = intdiv(256, $size) * $size;
 

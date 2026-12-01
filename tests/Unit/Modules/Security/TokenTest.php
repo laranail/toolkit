@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Simtabi\Laranail\Toolkit\Tests\Unit\Modules\Security;
 
 use LogicException;
+use ReflectionMethod;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\Group;
 use Simtabi\Laranail\Toolkit\Tests\TestCase;
@@ -244,5 +245,49 @@ class TokenTest extends TestCase
         }
 
         $this->assertCount(2000, $seen);
+    }
+
+    /**
+     * The alphabet guard. `alphabetEncode()` computes
+     * `$limit = intdiv(256, $size) * $size`, which is 0 for any alphabet longer
+     * than 256 symbols; every byte then takes the redraw branch and calls
+     * `random_int(0, -1)`, which throws a ValueError. Both production callers
+     * pass a short fixed alphabet, so only reflection can reach the seam -- and
+     * without the guard this test fails with ValueError instead of the
+     * InvalidArgumentException it asserts, which is what makes it a proof.
+     */
+    public function test_an_alphabet_larger_than_256_symbols_is_rejected(): void
+    {
+        $encode = new ReflectionMethod(Token::class, 'alphabetEncode');
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('must hold 1..256 symbols');
+
+        $encode->invoke(Token::unsigned(), random_bytes(4), str_repeat('a', 257));
+    }
+
+    public function test_an_empty_alphabet_is_rejected(): void
+    {
+        $encode = new ReflectionMethod(Token::class, 'alphabetEncode');
+
+        $this->expectException(InvalidArgumentException::class);
+
+        $encode->invoke(Token::unsigned(), random_bytes(4), '');
+    }
+
+    public function test_the_guard_admits_the_largest_valid_alphabet(): void
+    {
+        // Non-vacuity for the two tests above: 256 is inside the range, so the
+        // guard is rejecting the out-of-range case and not everything.
+        $encode = new ReflectionMethod(Token::class, 'alphabetEncode');
+
+        $alphabet = '';
+        for ($byte = 0; $byte < 256; $byte++) {
+            $alphabet .= chr($byte);
+        }
+
+        $out = $encode->invoke(Token::unsigned(), random_bytes(8), $alphabet);
+
+        $this->assertSame(8, strlen((string) $out));
     }
 }

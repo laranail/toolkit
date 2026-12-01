@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **`Token` rejects an encoding alphabet outside 1..256 symbols.** `alphabetEncode()` derives its
+  rejection threshold from `intdiv(256, $size) * $size`, which is `0` for any alphabet longer than
+  256 symbols; every byte then took the redraw branch and called `random_int(0, -1)`, which throws a
+  `ValueError`, while an empty alphabet threw `DivisionByZeroError` one line earlier. Neither state
+  is reachable from the two production callers, which pass short fixed alphabets, so the seam
+  carried the defect silently until PHPStan could infer the operand range.
+- **The Code Quality job could not run Rector at all.** `rector.php` skipped
+  `AddOverrideAttributeToOverriddenMethodsRector`, a rule Rector 2.9 deleted, and Rector validates
+  every `skip()` entry and exits 1 on one that names no existing class. `composer lint` here is Pint
+  plus PHPStan and does not run Rector, so the local gate could not see it; the workflow's Code
+  Quality job runs `vendor/bin/rector process --dry-run` directly. Nothing is unskipped by removing
+  the entry: the rule no longer ships.
+- `phpunit.xml` no longer sets an `APP_KEY` literal; nothing read it.
+
 ## [0.1.0] - 2026-11-11
 
 Versions restart at 0.1.0. The tags `v0.1.0` to `v0.3.2` were withdrawn and their releases removed;
