@@ -7,7 +7,6 @@ use Rector\Set\ValueObject\LevelSetList;
 use Rector\Php83\Rector\ClassConst\AddTypeToConstRector;
 use Rector\Php71\Rector\TryCatch\MultiExceptionCatchRector;
 use Rector\Php84\Rector\MethodCall\NewMethodCallWithoutParenthesesRector;
-use Rector\Php83\Rector\ClassMethod\AddOverrideAttributeToOverriddenMethodsRector;
 
 /**
  * Floor guard: pin to the PHP 8.4 set (the toolkit floor is ^8.4.1 via
@@ -23,7 +22,10 @@ return RectorConfig::configure()
     ])
     ->withSkip([
         __DIR__ . '/tests/Fixtures',
-        AddOverrideAttributeToOverriddenMethodsRector::class,
+        // AddOverrideAttributeToOverriddenMethodsRector was skipped here until Rector 2.9
+        // deleted the rule. Rector validates every skip() entry and exits 1 on one that
+        // names no existing class, so the entry had to go rather than stay as dead config.
+        // Nothing is unskipped by removing it: the rule no longer ships, so it cannot run.
         // Typed `const array` trips the PSR-12 sniff tokenizer on this toolchain.
         AddTypeToConstRector::class,
         // Merging separate catches makes PHPStan flag the intentional first as dead.
