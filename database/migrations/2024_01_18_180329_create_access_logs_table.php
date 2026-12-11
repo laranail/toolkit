@@ -13,15 +13,18 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('access_logs', function (Blueprint $table) {
-            $table->id();
-            $table->ipAddress('ip');
-            $table->string('method');
-            $table->text('url');
-            $table->text('user_agent')->nullable();
-            $table->json('request_data')->nullable();
-            $table->timestamps();
-        });
+        // Created only when absent, so running this twice, or on a database that already has the table, is safe.
+        if (! Schema::hasTable('access_logs')) {
+            Schema::create('access_logs', function (Blueprint $table) {
+                $table->id();
+                $table->ipAddress('ip');
+                $table->string('method');
+                $table->text('url');
+                $table->text('user_agent')->nullable();
+                $table->json('request_data')->nullable();
+                $table->timestamps();
+            });
+        }
     }
 
     /**
