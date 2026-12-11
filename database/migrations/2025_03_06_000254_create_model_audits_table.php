@@ -10,16 +10,19 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('model_audits', function (Blueprint $table) {
-            $table->id();
-            $table->string('model_type'); // Model class name
-            $table->unsignedBigInteger('model_id')->nullable(); // Model primary key
-            $table->string('event'); // Created, updated, deleted
-            $table->json('old_values')->nullable();
-            $table->json('new_values')->nullable();
-            $table->unsignedBigInteger('user_id')->nullable(); // Authenticated user
-            $table->timestamps();
-        });
+        // Created only when absent, so running this twice, or on a database that already has the table, is safe.
+        if (! Schema::hasTable('model_audits')) {
+            Schema::create('model_audits', function (Blueprint $table) {
+                $table->id();
+                $table->string('model_type'); // Model class name
+                $table->unsignedBigInteger('model_id')->nullable(); // Model primary key
+                $table->string('event'); // Created, updated, deleted
+                $table->json('old_values')->nullable();
+                $table->json('new_values')->nullable();
+                $table->unsignedBigInteger('user_id')->nullable(); // Authenticated user
+                $table->timestamps();
+            });
+        }
     }
 
     public function down(): void

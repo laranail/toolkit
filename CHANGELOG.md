@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+
+### Changed
+
+- Each migration creates its tables only when they are missing, so running it twice, or on a database that
+  already has them, is safe. File names are unchanged, so nothing runs again.
 ### Fixed
 
 - **`Token` rejects an encoding alphabet outside 1..256 symbols.** `alphabetEncode()` derives its
