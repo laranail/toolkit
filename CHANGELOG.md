@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   already has them, is safe. File names are unchanged, so nothing runs again.
 ### Fixed
 
+- The README sent vulnerability reports to `opensource@simtabi.com`, the community inbox. It now names
+  `security@simtabi.com`, the dedicated disclosure address.
 - **`Token` rejects an encoding alphabet outside 1..256 symbols.** `alphabetEncode()` derives its
   rejection threshold from `intdiv(256, $size) * $size`, which is `0` for any alphabet longer than
   256 symbols; every byte then took the redraw branch and called `random_int(0, -1)`, which throws a
